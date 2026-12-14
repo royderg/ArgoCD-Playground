@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: my-website-config
+  namespace: student-apps
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html>
+    <head><title>GitOps Demo</title></head>
+    <body style="background-color: #2d3436; color: white; text-align: center; padding-top: 50px;">
+      <h1>Hello Class 1125!</h1>
+      <p>Deployed via ArgoCD</p>
+    </body>
+    </html>
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-service
+  namespace: student-apps
+spec:
+  selector:
+    app: my-website
+  ports:
+  - port: 80
+    targetPort: 8081
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-deployment
+  namespace: student-apps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: my-website
+  template:
+    metadata:
+      labels:
+        app: my-website
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:alpine
+          ports:
+            - containerPort: 8081
+          volumeMounts:
+            - name: site
+              mountPath: /usr/share/nginx/html
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d
+      volumes:
+      - name: site
+        configMap:
+          name: my-website-config
+          items:
+            - key: index.html
+              path: index.html
+      - name: nginx-conf
+        configMap:
+          name: my-website-config
+          items:
+            - key: default.conf
+              path: default.conf
