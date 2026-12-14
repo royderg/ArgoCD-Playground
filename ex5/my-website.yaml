@@ -23,8 +23,8 @@ spec:
   selector:
     app: my-website
   ports:
-  - port: 80
-    targetPort: 8081
+  - port: 8081
+    targetPort: 80
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -45,12 +45,10 @@ spec:
         - name: nginx
           image: nginx:alpine
           ports:
-            - containerPort: 8081
+            - containerPort: 80
           volumeMounts:
             - name: site
               mountPath: /usr/share/nginx/html
-            - name: nginx-conf
-              mountPath: /etc/nginx/conf.d
       volumes:
       - name: site
         configMap:
@@ -58,9 +56,3 @@ spec:
           items:
             - key: index.html
               path: index.html
-      - name: nginx-conf
-        configMap:
-          name: my-website-config
-          items:
-            - key: default.conf
-              path: default.conf
